@@ -4207,3 +4207,29 @@ Plus: die Studien-Detail-Page (`src/app/(app)/studies/[id]/page.tsx`) importiert
 **Pause-Trigger-Check (§7):** keine. Reine Layout-/Asset-Korrekturen innerhalb autorisierter Pivot-Direction + User-Sign-off pro Frage. Recharts vermieden — §7.1 nicht getriggert. Auth/Schema/SMTP/DSGVO unangetastet.
 
 **Open question for the user:** keine. Beim nächsten Side-by-Side-Review nach Regeneration der PNGs entscheidet der User, ob PR ready oder weitere Pass-4-Runde.
+
+## 2026-12-12 — Scout-Portal: Partner und Scouts fordern Studien an (user-confirmed)
+
+**Context:** Sebastian (Betreiber) braucht die App nicht mehr als Studien-Editor für das eigene Team, denn Studien und Simulationsberichte rechnet inzwischen die GreenScout-Solarwerkstatt auf seinem PC. Neu: Partner und Scouts von GreenScout melden sich an, tragen eine Fläche mit allen bekannten Daten ein (auch die CRM-Nummer) und bekommen Studie und Bericht zurück, kostenlos. Konten legt Sebastian selbst unter `/users` an. Wörtlich: „Die brauchen einen Login und daten wo sie eintragen können und dann kommt daraus die studie. Und wir sind GreenScout e.V. also auch in dem Look & Feel bitte.“
+
+**Decisions:**
+- **Rolle:** Scouts und Partner sind Konten mit Rolle `BERATER`. Keine neue Rolle, keine Änderung an Auth.js. **Pause-Trigger Rollenprüfung:** Die Middleware leitet `BERATER` von `/studies`, `/customers` und `/users` auf `/anfragen` um. Auf `/api/studies`, `/api/customers` und `/api/uploads` antwortet sie mit 403. Admins behalten alles. Die Navigation zeigt Scouts nur „Meine Anfragen“.
+- **Startseite:** `/` leitet auf `/anfragen` um. Die frühere Smoke-Test-Seite entfällt.
+- **Datenmodell:** neue Tabellen `anfragen` und `anfrage_dateien`, angelegt mit einer additiven Migration (`20261212120000_scout_portal_anfragen`). Vorhandene Tabellen bleiben unverändert. Stände: NEU → IN_BEARBEITUNG → FERTIG | NICHT_UMSETZBAR | RUECKFRAGE (→ NEU nach Ergänzung) | ZURUECKGEZOGEN.
+- **Rechnen außerhalb:** Die App rechnet nichts. Die Solarwerkstatt holt neue Anfragen über `/api/werkstatt/*` ab und lädt das Ergebnis zurück. Diese Routen sind in der Middleware öffentlich. Jede Route prüft selbst den Header `x-werkstatt-key`. Gespeichert ist nur der SHA-256 in `Setting` (`werkstatt.schluessel_sha256`). Den Schlüssel erzeugt ein Admin auf `/anfragen`; er wird genau einmal angezeigt. Die Werkstatt sieht weder E-Mail noch Konto des Scouts. Beschreibung: `docs/werkstatt-schnittstelle.md`.
+- **DSGVO (Pause-Trigger):** Eine Anfrage enthält Objekt, Adresse, Flurstück, Verbrauch, Branche und einen frei eingetragenen Ansprechpartner. Das Hinweisfeld bittet ausdrücklich, keine Telefonnummern oder E-Mail-Adressen von Eigentümern einzutragen. Scouts sehen nur ihre eigenen Anfragen. Downloads verlangen eine Sitzung. Ergebnisdateien gibt es erst im Stand FERTIG. Löschfristen für Anfragen sind noch nicht geregelt; sie folgen der bestehenden Aufbewahrungsregel, sobald es dafür einen Job gibt.
+- **Dateien:** Fotos und Pläne als PDF, JPG oder PNG, höchstens 5 Dateien mit zusammen 10 MB. Die Art wird an den ersten Bytes geprüft, nicht an der Endung. Ablage unter `UPLOADS_DIR/anfragen/<id>/` mit Zufallsnamen. Die Werkstatt lädt je Ergebnisart eine Datei von höchstens 10 MB hoch. Grund für die Grenze ist `client_max_body_size 12M` in nginx (`deploy.sh`).
+- **Texte im Feature:** Die deutschen Texte des Portals stehen direkt in den Komponenten unter `src/features/anfragen`, nicht in `src/i18n/de.ts`. Das Portal ist einsprachig und für Scouts geschrieben. Nur die zwei Navigationspunkte stehen in `de.ts`.
+- **Limit:** höchstens 10 offene Anfragen je Scout, damit ein Konto die Werkstatt nicht flutet.
+
+**Affected:**
+- `prisma/schema.prisma`, `prisma/migrations/20261212120000_scout_portal_anfragen/`
+- `src/features/anfragen/**` (neu), `src/lib/repositories/anfrage.repository.ts` (neu)
+- `src/app/(app)/anfragen/**`, `src/app/api/anfragen/**`, `src/app/api/werkstatt/**` (neu)
+- `src/app/(dev)/dev/portal/page.tsx` (Vorschau mit erfundenen Daten, nur Entwicklung)
+- `src/middleware.ts`, `src/middleware.test.ts`, `src/features/app-shell/components/topbar.tsx` (+ Test), `src/app/page.tsx`, `src/i18n/de.ts`
+- `docs/werkstatt-schnittstelle.md` (neu)
+
+**Offen:**
+- Primärknopf (weiß auf #6A8F4E, 3,7:1) und Feldrand der Eingabefelder (1,3:1) liegen unter den WCAG-Werten. Das betrifft die ganze App. Nicht in diesem PR geändert, weil es das Erscheinungsbild überall ändert.
+- Vor dem ersten Deploy die bestehende Datenbank sichern; `deploy.sh` führt `prisma migrate deploy` aus.

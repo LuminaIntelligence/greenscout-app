@@ -196,7 +196,31 @@ function isPublicPath(pathname: string): boolean {
   // ohne Auth-Session erreichen kann. Strikt auf `/dev/` gescoped — andere
   // Pfade nicht abgedeckt.
   if (process.env.NODE_ENV !== "production" && pathname.startsWith("/dev/")) return true;
+  // Scout-Portal: Schnittstelle der GreenScout-Solarwerkstatt. Auth ist
+  // NICHT via Session, sondern per Header `x-werkstatt-key`, den jede
+  // Route selbst prüft (`ohneSchluessel()` → 401). Strikt auf
+  // `/api/werkstatt/` gescoped.
+  if (pathname.startsWith("/api/werkstatt/")) return true;
   return false;
+}
+
+/**
+ * Scout-Portal (2026-12-12): Scouts und Partner (Rolle BERATER) arbeiten
+ * nur noch mit Anfragen. Die alten Bereiche Studien, Kunden und Nutzer
+ * bleiben Admins vorbehalten. Seiten leiten auf `/anfragen` um,
+ * Schnittstellen antworten mit 403.
+ */
+const NUR_ADMIN_SEITEN = ["/studies", "/customers", "/users"];
+const NUR_ADMIN_API = ["/api/studies", "/api/customers", "/api/uploads"];
+
+function trifft(pathname: string, praefixe: string[]): boolean {
+  return praefixe.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+}
+
+export function nurAdmin(pathname: string): "seite" | "api" | null {
+  if (trifft(pathname, NUR_ADMIN_API)) return "api";
+  if (trifft(pathname, NUR_ADMIN_SEITEN)) return "seite";
+  return null;
 }
 
 export default auth((request) => {
@@ -212,6 +236,10 @@ export default auth((request) => {
     response = NextResponse.redirect(new URL("/login", request.nextUrl));
   } else if (session.user.mustChangePassword && !pathname.startsWith("/password-change")) {
     response = NextResponse.redirect(new URL("/password-change", request.nextUrl));
+  } else if (session.user.role !== "ADMIN" && nurAdmin(pathname) === "api") {
+    response = NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  } else if (session.user.role !== "ADMIN" && nurAdmin(pathname) === "seite") {
+    response = NextResponse.redirect(new URL("/anfragen", request.nextUrl));
   } else {
     response = passThroughWithNonce(request, nonce);
   }

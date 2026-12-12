@@ -366,6 +366,8 @@ export const de = {
   "studies.handover.toast.error.server": "Übergabe fehlgeschlagen. Bitte erneut versuchen.",
   // ─── T-041a Admin user management ──────────────────────────────────
   "app.nav.users": "Nutzer",
+  "app.nav.anfragen": "Anfragen",
+  "app.nav.meine-anfragen": "Meine Anfragen",
   "users.page.title": "Nutzer",
   "users.page.subtitle":
     "Lege neue Nutzerkonten an, ändere Rollen und deaktiviere bestehende Konten.",

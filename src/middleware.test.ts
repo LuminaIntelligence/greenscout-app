@@ -50,7 +50,7 @@ const TEST_NONCE = "test-nonce-abc123";
  */
 function buildRequest(
   pathname: string,
-  session: { user: { mustChangePassword: boolean } } | null,
+  session: { user: { mustChangePassword: boolean; role?: "ADMIN" | "BERATER" } } | null,
 ): Parameters<typeof middleware>[0] {
   const nextUrl = new URL(`http://localhost:3000${pathname}`);
   return {
@@ -263,6 +263,54 @@ describe("middleware routing", () => {
     )) as NextResponse;
     expect(response.status).toBe(200);
     expectAllHeaders(response);
+  });
+
+  it("Scout-Portal: /api/werkstatt/* ist ohne Session erreichbar (Schlüssel prüft die Route)", async () => {
+    const response = (await middleware(
+      buildRequest("/api/werkstatt/anfragen", null),
+      {} as never,
+    )) as NextResponse;
+    expect(response.status).toBe(200);
+    expectAllHeaders(response);
+  });
+
+  it("Scout-Portal: Scouts (BERATER) werden von Studien, Kunden und Nutzern zu /anfragen geleitet", async () => {
+    for (const pfad of ["/studies", "/customers/abc", "/users"]) {
+      const response = (await middleware(
+        buildRequest(pfad, { user: { mustChangePassword: false, role: "BERATER" } }),
+        {} as never,
+      )) as NextResponse;
+      expect(response.status).toBe(307);
+      expect(response.headers.get("location")).toBe("http://localhost:3000/anfragen");
+      expectAllHeaders(response);
+    }
+  });
+
+  it("Scout-Portal: Scouts bekommen 403 auf den alten Schnittstellen", async () => {
+    const response = (await middleware(
+      buildRequest("/api/studies", { user: { mustChangePassword: false, role: "BERATER" } }),
+      {} as never,
+    )) as NextResponse;
+    expect(response.status).toBe(403);
+    expectAllHeaders(response);
+  });
+
+  it("Scout-Portal: Admins dürfen weiter auf Studien und Anfragen", async () => {
+    for (const pfad of ["/studies", "/anfragen"]) {
+      const response = (await middleware(
+        buildRequest(pfad, { user: { mustChangePassword: false, role: "ADMIN" } }),
+        {} as never,
+      )) as NextResponse;
+      expect(response.status).toBe(200);
+    }
+  });
+
+  it("Scout-Portal: Scouts kommen auf /anfragen", async () => {
+    const response = (await middleware(
+      buildRequest("/anfragen/neu", { user: { mustChangePassword: false, role: "BERATER" } }),
+      {} as never,
+    )) as NextResponse;
+    expect(response.status).toBe(200);
   });
 
   it("generates a fresh nonce per request (two pass-through responses differ)", async () => {
