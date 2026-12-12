@@ -1,4 +1,4 @@
-import { Download } from "lucide-react";
+import { Download, Eye } from "lucide-react";
 import Link from "next/link";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/features/anfragen/components/status-badge";
 import { ZurueckziehenButton } from "@/features/anfragen/components/zurueckziehen-button";
 import { DATEI_ART_TEXT, anfrageNummer, flaechenartText } from "@/features/anfragen/constants";
-import { datumText, ergebnisZeilen, zahlText } from "@/features/anfragen/utils/anzeige";
+import { ansehbar, datumText, ergebnisZeilen, zahlText } from "@/features/anfragen/utils/anzeige";
 import type { AnfrageMitDateien } from "@/lib/repositories/anfrage.repository";
 
 const STAND_TEXT: Record<string, string> = {
@@ -100,16 +100,33 @@ export function AnfrageDetail({
           )}
           {a.rueckmeldung && <p className="whitespace-pre-line text-sm">{a.rueckmeldung}</p>}
           <ul className="flex flex-wrap gap-3">
-            {ergebnisDateien.map((d) => (
-              <li key={d.id}>
-                <Button asChild variant={d.art === "STUDIE" ? "default" : "outline"}>
-                  <a href={`/api/anfragen/${a.id}/dateien/${d.id}`}>
-                    <Download className="size-4" aria-hidden="true" />
-                    {DATEI_ART_TEXT[d.art] ?? d.name}
-                  </a>
-                </Button>
-              </li>
-            ))}
+            {ergebnisDateien.map((d) => {
+              const text = DATEI_ART_TEXT[d.art] ?? d.name;
+              const pfad = `/api/anfragen/${a.id}/dateien/${d.id}`;
+              return (
+                <li key={d.id} className="flex items-center gap-1">
+                  <Button asChild variant={d.art === "STUDIE" ? "default" : "outline"}>
+                    <a href={pfad}>
+                      <Download className="size-4" aria-hidden="true" />
+                      {text}
+                    </a>
+                  </Button>
+                  {ansehbar(d.mimeType) && (
+                    <Button asChild variant="ghost" size="icon">
+                      <a
+                        href={`${pfad}?ansehen=1`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`${text} ansehen`}
+                        title={`${text} ansehen`}
+                      >
+                        <Eye className="size-4" aria-hidden="true" />
+                      </a>
+                    </Button>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </section>
       )}

@@ -115,7 +115,11 @@ describe("AnfrageDetail", () => {
     expect(screen.getByText("Nur Halle 2 gerechnet.")).toBeInTheDocument();
     expect(
       screen.getAllByRole("link", { name: /Machbarkeitsstudie|Simulationsbericht/ }),
-    ).toHaveLength(2);
+    ).toHaveLength(4);
+    const auge = screen.getByRole("link", { name: "Machbarkeitsstudie ansehen" });
+    expect(auge).toHaveAttribute("href", "/api/anfragen/a1/dateien/s1?ansehen=1");
+    expect(auge).toHaveAttribute("target", "_blank");
+    expect(auge).toHaveAttribute("rel", "noopener noreferrer");
     expect(screen.queryByRole("button", { name: "Anfrage zurückziehen" })).not.toBeInTheDocument();
   });
 
