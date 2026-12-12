@@ -4381,3 +4381,9 @@ Plus: die Studien-Detail-Page (`src/app/(app)/studies/[id]/page.tsx`) importiert
 **Context:** Das Formular versprach „Ohne Angabe nehmen wir Durchschnittswerte der Branche“. Solche Werte gab es nirgends; die Werkstatt im Dorf hielt deshalb an. Sebastian bemerkte den Widerspruch und gab eine Branchentabelle mit Quellen frei (Dorf #194).
 
 **Decision:** Der Satz beschreibt jetzt, was die Werkstatt tut: Verbrauch aus Branche und Mitarbeitenden oder aus der Gebäudeart schätzen, sonst ohne Eigenverbrauch rechnen; den Strompreis immer angeben. Nur Text, keine Logik im Portal.
+
+## 2026-12-12 — Ergebnisdateien im Portal ansehen (user-confirmed)
+
+**Context:** Im Portal ließen sich Studie, Bericht und Dachbild nur herunterladen. Sebastian fragte: „Kann man die PDfs hier ansehbar machen mit so einem kleinen Augensymbol?“
+
+**Decision:** Neben jedem Download-Knopf einer fertigen Anfrage steht ein kleiner Knopf mit Augensymbol. Er öffnet die Datei in einem neuen Tab (`?ansehen=1`, Content-Disposition `inline`). Das gilt nur für PDF, PNG und JPEG; alles andere wird weiter heruntergeladen. Die Rechteprüfung der Route bleibt unverändert, dazu kommt `X-Content-Type-Options: nosniff`.

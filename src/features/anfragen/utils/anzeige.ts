@@ -9,6 +9,13 @@ export function zahlText(wert: number | Dezimal | undefined, stellen = 0): strin
   return n.toLocaleString("de-DE", { maximumFractionDigits: stellen, useGrouping: false });
 }
 
+/** Dateitypen, die der Browser selbst anzeigen kann (Augensymbol „Ansehen“). */
+const ANSEHBAR = new Set(["application/pdf", "image/png", "image/jpeg"]);
+
+export function ansehbar(mime: string): boolean {
+  return ANSEHBAR.has(mime);
+}
+
 export function datumText(d: Date): string {
   return d.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" });
 }

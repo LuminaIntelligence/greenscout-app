@@ -3,7 +3,8 @@
  *
  * Scouts bekommen nur Dateien ihrer eigenen Anfragen; Admins alle.
  * Ergebnisdateien (Studie, Bericht, Dachbild) gibt es erst, wenn die
- * Anfrage den Stand FERTIG hat.
+ * Anfrage den Stand FERTIG hat. Mit `?ansehen=1` öffnet der Browser
+ * PDFs und Bilder im Tab, statt sie herunterzuladen.
  */
 
 import { NextResponse } from "next/server";
@@ -15,7 +16,7 @@ import { findAnfrage } from "@/lib/repositories/anfrage.repository";
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string; dateiId: string }> },
 ): Promise<NextResponse> {
   const session = await auth();
@@ -37,6 +38,11 @@ export async function GET(
   }
   return new NextResponse(bytes as unknown as BodyInit, {
     status: 200,
-    headers: downloadHeader(datei.name, datei.mimeType, bytes.length),
+    headers: downloadHeader(
+      datei.name,
+      datei.mimeType,
+      bytes.length,
+      new URL(request.url).searchParams.get("ansehen") === "1",
+    ),
   });
 }

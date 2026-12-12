@@ -12,6 +12,8 @@ import { randomBytes } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join, resolve as resolvePath, sep as pathSep } from "node:path";
 
+import { ansehbar } from "@/features/anfragen/utils/anzeige";
+
 export type DateiTyp = { mime: "application/pdf" | "image/png" | "image/jpeg"; endung: string };
 
 export function dateityp(bytes: Uint8Array): DateiTyp | null {
@@ -90,11 +92,23 @@ export async function dateiLoeschen(relativ: string): Promise<void> {
   await rm(absolut, { force: true });
 }
 
-export function downloadHeader(name: string, mime: string, laenge: number): Record<string, string> {
+/**
+ * Kopfzeilen für die Auslieferung einer Datei. Mit `ansehen` öffnet der
+ * Browser PDFs und Bilder im Tab, statt sie herunterzuladen; andere
+ * Dateitypen werden immer heruntergeladen.
+ */
+export function downloadHeader(
+  name: string,
+  mime: string,
+  laenge: number,
+  ansehen = false,
+): Record<string, string> {
   const ascii = name.replace(/[^\x20-\x7e]/g, "_");
+  const art = ansehen && ansehbar(mime) ? "inline" : "attachment";
   return {
     "Content-Type": mime,
-    "Content-Disposition": `attachment; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`,
+    "X-Content-Type-Options": "nosniff",
+    "Content-Disposition": `${art}; filename="${ascii}"; filename*=UTF-8''${encodeURIComponent(name)}`,
     "Content-Length": String(laenge),
     "Cache-Control": "private, no-store",
   };

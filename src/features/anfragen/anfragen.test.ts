@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 
 import { anfrageSchema } from "@/features/anfragen/schemas/anfrage-schema";
-import { anzeigename, dateityp, liegtInnerhalb } from "@/features/anfragen/services/dateien";
+import {
+  anzeigename,
+  dateityp,
+  downloadHeader,
+  liegtInnerhalb,
+} from "@/features/anfragen/services/dateien";
 import { abschlussSchema } from "@/features/anfragen/services/werkstatt-api";
 import {
   schluesselErzeugen,
   schluesselPasst,
 } from "@/features/anfragen/services/werkstatt-schluessel";
-import { ergebnisZeilen } from "@/features/anfragen/utils/anzeige";
+import { ansehbar, ergebnisZeilen } from "@/features/anfragen/utils/anzeige";
 
 const PFLICHT = {
   objektName: "Rathaus Musterstadt",
@@ -94,6 +99,28 @@ describe("dateityp", () => {
     expect(dateityp(new TextEncoder().encode("<html>"))).toBeNull();
     expect(dateityp(new TextEncoder().encode("PK\u0003\u0004"))).toBeNull();
     expect(dateityp(new Uint8Array())).toBeNull();
+  });
+});
+
+describe("Ansehen im Browser", () => {
+  it("lässt nur PDFs und Bilder ansehen", () => {
+    expect(ansehbar("application/pdf")).toBe(true);
+    expect(ansehbar("image/png")).toBe(true);
+    expect(ansehbar("image/jpeg")).toBe(true);
+    expect(ansehbar("text/html")).toBe(false);
+    expect(ansehbar("image/svg+xml")).toBe(false);
+  });
+
+  it("liefert ansehbare Dateien mit ?ansehen inline, sonst als Download", () => {
+    expect(downloadHeader("Studie.pdf", "application/pdf", 9)["Content-Disposition"]).toMatch(
+      /^attachment;/,
+    );
+    const inline = downloadHeader("Studie.pdf", "application/pdf", 9, true);
+    expect(inline["Content-Disposition"]).toMatch(/^inline; filename="Studie.pdf"/);
+    expect(inline["X-Content-Type-Options"]).toBe("nosniff");
+    expect(downloadHeader("x.zip", "application/zip", 9, true)["Content-Disposition"]).toMatch(
+      /^attachment;/,
+    );
   });
 });
 
