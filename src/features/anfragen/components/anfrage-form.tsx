@@ -228,7 +228,7 @@ export function AnfrageForm({ vorbelegung: v, anfrageId, vorhandeneFotos = 0 }: 
 
       <Abschnitt
         titel="Verbrauch und Strompreis"
-        text="Freiwillig. Damit rechnen wir Eigenverbrauch und Ersparnis. Ohne Angabe nehmen wir Durchschnittswerte der Branche."
+        text="Damit rechnen wir Eigenverbrauch und Ersparnis. Fehlt der Verbrauch, schätzen wir ihn aus Branche und Mitarbeitenden oder aus der Gebäudeart (etwa Rathaus, Schule); passt nichts, rechnen wir ohne Eigenverbrauch. Den Strompreis bitte immer angeben."
       >
         <Feld
           name="verbrauchKwhJahr"
