@@ -88,7 +88,7 @@ const DETAIL = {
     ertragKwhJahr: 291400,
     eigenverbrauchProzent: 58,
     ersparnisEurJahr: 47300,
-    pachtEurJahr: 31200,
+    pachtEur: 31300,
   },
   abgeholtAm: tag(12),
   fertigAm: tag(12),

@@ -59,7 +59,7 @@ export const abschlussSchema = z.object({
       ertragKwhJahr: z.number().nonnegative().max(10_000_000_000).optional(),
       eigenverbrauchProzent: z.number().min(0).max(100).optional(),
       ersparnisEurJahr: z.number().min(-10_000_000).max(1_000_000_000).optional(),
-      pachtEurJahr: z.number().nonnegative().max(1_000_000_000).optional(),
+      pachtEur: z.number().nonnegative().max(1_000_000_000).optional(),
     })
     .strict()
     .optional(),

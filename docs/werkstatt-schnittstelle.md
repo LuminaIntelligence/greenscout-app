@@ -24,7 +24,7 @@ Jede Anfrage braucht den Header `x-werkstatt-key: gsw_<64 Hex-Zeichen>`.
 5. `POST /api/werkstatt/anfragen/<id>/abschluss` mit JSON:
 
 ```json
-{ "status": "FERTIG", "text": "Gerechnet nur für Halle 2.", "zahlen": { "anlageKwp": 312, "ertragKwhJahr": 291400, "eigenverbrauchProzent": 58, "ersparnisEurJahr": 47300, "pachtEurJahr": 31200 } }
+{ "status": "FERTIG", "text": "Gerechnet nur für Halle 2.", "zahlen": { "anlageKwp": 312, "ertragKwhJahr": 291400, "eigenverbrauchProzent": 58, "ersparnisEurJahr": 47300, "pachtEur": 31300 } }
 { "status": "RUECKFRAGE", "text": "Welche der beiden Hallen ist gemeint?" }
 { "status": "NICHT_UMSETZBAR", "text": "Das Dach ist laut Luftbild zu stark verschattet." }
 ```
@@ -35,4 +35,4 @@ Für `FERTIG` muss vorher eine `STUDIE` hochgeladen sein. `RUECKFRAGE` und `NICH
 
 `id`, `nummer`, `status`, `eingereicht_am`, `crm_nummer`, `objekt`, `strasse`, `plz`, `ort`, `flurstueck`, `flaechenart` (`DACH`, `HALLE`, `FREIFLAECHE`, `PARKPLATZ`, `SPEICHER`), `verbrauch_kwh`, `strompreis_ct`, `branche`, `mitarbeitende`, `volleinspeisung`, `pacht_eur_kwp`, `laufzeit_jahre`, `ansprechpartner`, `termine`, `anmerkungen`, `letzte_rueckfrage`, `dateien` (`id`, `name`, `typ`, `groesse`).
 
-Leere Angaben kommen als `null`. Die Werkstatt setzt dann ihre Standardwerte ein: Branchenschnitt, 100 € Pacht je kWp und 20 Jahre Laufzeit.
+Leere Angaben kommen als `null`. Die Werkstatt setzt dann ihre Standardwerte ein: Branchenschnitt, 100 € Pacht je kWp (einmalig) und 20 Jahre Laufzeit.

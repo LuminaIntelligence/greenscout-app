@@ -262,9 +262,9 @@ export function AnfrageForm({ vorbelegung: v, anfrageId, vorhandeneFotos = 0 }: 
 
       <Abschnitt
         titel="Für die Studie"
-        text="Freiwillig. Ohne Angabe gelten 100 € Pacht je kWp und 20 Jahre."
+        text="Freiwillig. Ohne Angabe gelten 100 € Pacht je kWp (einmalig) und 20 Jahre Laufzeit."
       >
-        <Feld name="pachtEurProKwp" label="Pacht je kWp und Jahr (€)" fehler={f.pachtEurProKwp}>
+        <Feld name="pachtEurProKwp" label="Pacht je kWp, einmalig (€)" fehler={f.pachtEurProKwp}>
           {(p) => (
             <Input
               {...p}

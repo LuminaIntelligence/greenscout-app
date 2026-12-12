@@ -59,7 +59,7 @@ export interface ErgebnisZahlen {
   ertragKwhJahr?: number;
   eigenverbrauchProzent?: number;
   ersparnisEurJahr?: number;
-  pachtEurJahr?: number;
+  pachtEur?: number;
 }
 
 export function ergebnisZeilen(e: unknown): { label: string; wert: string }[] {
@@ -76,7 +76,7 @@ export function ergebnisZeilen(e: unknown): { label: string; wert: string }[] {
     zeilen.push({ label: "Eigenverbrauch", wert: `${fmt(z.eigenverbrauchProzent)} %` });
   if (typeof z.ersparnisEurJahr === "number")
     zeilen.push({ label: "Ersparnis im Jahr", wert: `${fmt(z.ersparnisEurJahr)} €` });
-  if (typeof z.pachtEurJahr === "number")
-    zeilen.push({ label: "Pacht im Jahr", wert: `${fmt(z.pachtEurJahr)} €` });
+  if (typeof z.pachtEur === "number")
+    zeilen.push({ label: "Pacht, einmalig", wert: `${fmt(z.pachtEur)} €` });
   return zeilen;
 }
