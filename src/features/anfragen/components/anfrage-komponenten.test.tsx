@@ -123,6 +123,20 @@ describe("AnfrageDetail", () => {
     expect(screen.queryByRole("button", { name: "Anfrage zurückziehen" })).not.toBeInTheDocument();
   });
 
+  it("FERTIG nach Korrektur: Hinweis mit Datum", () => {
+    render(
+      <AnfrageDetail
+        a={anfrage({
+          status: "FERTIG",
+          ergebnis: { anlageKwp: 259.9, korrigiertAm: "2026-12-12T21:50:00.000Z" },
+        })}
+        eigene
+        admin={false}
+      />,
+    );
+    expect(screen.getByText(/Studie korrigiert am 12\.12\.2026/)).toBeInTheDocument();
+  });
+
   it("RUECKFRAGE: Frage und Link zum Ergänzen", () => {
     render(
       <AnfrageDetail

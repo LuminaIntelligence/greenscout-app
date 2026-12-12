@@ -50,17 +50,24 @@ export function fuerWerkstatt(a: AnfrageMitDateien) {
   };
 }
 
+const zahlenSchema = z
+  .object({
+    anlageKwp: z.number().nonnegative().max(1_000_000).optional(),
+    ertragKwhJahr: z.number().nonnegative().max(10_000_000_000).optional(),
+    eigenverbrauchProzent: z.number().min(0).max(100).optional(),
+    ersparnisEurJahr: z.number().min(-10_000_000).max(1_000_000_000).optional(),
+    pachtEur: z.number().nonnegative().max(1_000_000_000).optional(),
+  })
+  .strict();
+
 export const abschlussSchema = z.object({
   status: z.enum(["FERTIG", "NICHT_UMSETZBAR", "RUECKFRAGE"]),
   text: z.string().trim().max(4000).optional(),
-  zahlen: z
-    .object({
-      anlageKwp: z.number().nonnegative().max(1_000_000).optional(),
-      ertragKwhJahr: z.number().nonnegative().max(10_000_000_000).optional(),
-      eigenverbrauchProzent: z.number().min(0).max(100).optional(),
-      ersparnisEurJahr: z.number().min(-10_000_000).max(1_000_000_000).optional(),
-      pachtEur: z.number().nonnegative().max(1_000_000_000).optional(),
-    })
-    .strict()
-    .optional(),
+  zahlen: zahlenSchema.optional(),
+});
+
+/** Korrektur einer fertigen Anfrage: neue Kennzahlen, optional ein neuer Text für den Scout. */
+export const korrekturSchema = z.object({
+  text: z.string().trim().max(4000).optional(),
+  zahlen: zahlenSchema,
 });

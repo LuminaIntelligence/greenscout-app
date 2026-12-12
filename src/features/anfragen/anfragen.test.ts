@@ -7,12 +7,12 @@ import {
   downloadHeader,
   liegtInnerhalb,
 } from "@/features/anfragen/services/dateien";
-import { abschlussSchema } from "@/features/anfragen/services/werkstatt-api";
+import { abschlussSchema, korrekturSchema } from "@/features/anfragen/services/werkstatt-api";
 import {
   schluesselErzeugen,
   schluesselPasst,
 } from "@/features/anfragen/services/werkstatt-schluessel";
-import { ansehbar, ergebnisZeilen } from "@/features/anfragen/utils/anzeige";
+import { ansehbar, ergebnisZeilen, korrigiertAm } from "@/features/anfragen/utils/anzeige";
 
 const PFLICHT = {
   objektName: "Rathaus Musterstadt",
@@ -99,6 +99,24 @@ describe("dateityp", () => {
     expect(dateityp(new TextEncoder().encode("<html>"))).toBeNull();
     expect(dateityp(new TextEncoder().encode("PK\u0003\u0004"))).toBeNull();
     expect(dateityp(new Uint8Array())).toBeNull();
+  });
+});
+
+describe("Korrektur einer fertigen Anfrage", () => {
+  it("verlangt Kennzahlen im Format des Abschlusses", () => {
+    expect(korrekturSchema.safeParse({ zahlen: { anlageKwp: 259.9 } }).success).toBe(true);
+    expect(korrekturSchema.safeParse({ zahlen: { kontakt: "x@y.de" } }).success).toBe(false);
+    expect(korrekturSchema.safeParse({}).success).toBe(false);
+  });
+
+  it("liest das Korrekturdatum aus dem Ergebnis", () => {
+    expect(korrigiertAm({ anlageKwp: 1, korrigiertAm: "2026-12-12T21:50:00.000Z" })).toEqual(
+      new Date("2026-12-12T21:50:00.000Z"),
+    );
+    expect(korrigiertAm({ anlageKwp: 1 })).toBeNull();
+    expect(korrigiertAm({ korrigiertAm: "kein Datum" })).toBeNull();
+    expect(korrigiertAm({ korrigiertAm: 5 })).toBeNull();
+    expect(korrigiertAm(null)).toBeNull();
   });
 });
 

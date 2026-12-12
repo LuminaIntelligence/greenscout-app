@@ -69,6 +69,15 @@ export interface ErgebnisZahlen {
   pachtEur?: number;
 }
 
+/** Datum der letzten Korrektur (Solarwerkstatt hat eine neue Studie gesendet), sonst null. */
+export function korrigiertAm(e: unknown): Date | null {
+  if (!e || typeof e !== "object" || !("korrigiertAm" in e)) return null;
+  const roh = (e as { korrigiertAm: unknown }).korrigiertAm;
+  if (typeof roh !== "string") return null;
+  const d = new Date(roh);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export function ergebnisZeilen(e: unknown): { label: string; wert: string }[] {
   if (!e || typeof e !== "object") return [];
   const z = e as ErgebnisZahlen;
