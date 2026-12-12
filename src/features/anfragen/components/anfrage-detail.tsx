@@ -6,7 +6,13 @@ import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/features/anfragen/components/status-badge";
 import { ZurueckziehenButton } from "@/features/anfragen/components/zurueckziehen-button";
 import { DATEI_ART_TEXT, anfrageNummer, flaechenartText } from "@/features/anfragen/constants";
-import { ansehbar, datumText, ergebnisZeilen, zahlText } from "@/features/anfragen/utils/anzeige";
+import {
+  ansehbar,
+  datumText,
+  ergebnisZeilen,
+  korrigiertAm,
+  zahlText,
+} from "@/features/anfragen/utils/anzeige";
 import type { AnfrageMitDateien } from "@/lib/repositories/anfrage.repository";
 
 const STAND_TEXT: Record<string, string> = {
@@ -34,6 +40,7 @@ export function AnfrageDetail({
   eigene: boolean;
   admin: boolean;
 }) {
+  const korrektur = korrigiertAm(a.ergebnis);
   const ergebnisDateien = a.status === "FERTIG" ? a.dateien.filter((d) => d.art !== "FOTO") : [];
   const fotos = a.dateien.filter((d) => d.art === "FOTO");
   const zeilen = a.status === "FERTIG" ? ergebnisZeilen(a.ergebnis) : [];
@@ -88,6 +95,11 @@ export function AnfrageDetail({
           <h2 id="ergebnis" className="font-heading text-xl text-forest-green">
             Deine Studie ist fertig
           </h2>
+          {korrektur && (
+            <p className="text-sm text-forest-green">
+              Studie korrigiert am {datumText(korrektur)}. Die Dateien unten sind der neue Stand.
+            </p>
+          )}
           {zeilen.length > 0 && (
             <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
               {zeilen.map((z) => (

@@ -4387,3 +4387,9 @@ Plus: die Studien-Detail-Page (`src/app/(app)/studies/[id]/page.tsx`) importiert
 **Context:** Im Portal ließen sich Studie, Bericht und Dachbild nur herunterladen. Sebastian fragte: „Kann man die PDfs hier ansehbar machen mit so einem kleinen Augensymbol?“
 
 **Decision:** Neben jedem Download-Knopf einer fertigen Anfrage steht ein kleiner Knopf mit Augensymbol. Er öffnet die Datei in einem neuen Tab (`?ansehen=1`, Content-Disposition `inline`). Das gilt nur für PDF, PNG und JPEG; alles andere wird weiter heruntergeladen. Die Rechteprüfung der Route bleibt unverändert, dazu kommt `X-Content-Type-Options: nosniff`.
+
+## 2026-12-12 — Korrigierte Studie für eine fertige Anfrage (user-confirmed)
+
+**Context:** Bei A-0001 hatte die Solarwerkstatt das Nachbargebäude gerechnet (Straße im Verzeichnis anders geschrieben, Dorf #196). Die richtige Studie ließ sich nicht nachreichen, weil das Portal Dateien und Abschluss nur im Stand IN_BEARBEITUNG annimmt. Sebastian: „ich möchte einen knopf sie neu zu senden, wenn das geht im dorf“, danach „Ja, so bauen“.
+
+**Decision:** Neuer Werkstatt-Zugang `POST /api/werkstatt/anfragen/[id]/korrektur` (Schlüssel wie bisher), nur für Anfragen im Stand FERTIG. Er nimmt Studie (Pflicht), Bericht und Dachbild sowie die Kennzahlen in einem Aufruf. Erst wird alles geprüft; ist etwas falsch, bleibt der alte Stand. Dann ersetzen die neuen Dateien die alten. Eine Art ohne neue Datei wird entfernt, damit der Scout keine Datei zum falschen Gebäude behält. Das Datum steht als `korrigiertAm` im Ergebnis-JSON (keine Migration). Der Scout sieht „Studie korrigiert am …“. Den Knopf dazu hat das Dorf; Sebastians Klick dort ist die Freigabe. Die Dateiprüfung liegt jetzt gemeinsam in `services/ergebnis-dateien.ts`.
