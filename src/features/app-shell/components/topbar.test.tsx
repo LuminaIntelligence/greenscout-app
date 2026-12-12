@@ -33,38 +33,36 @@ beforeEach(() => {
 });
 
 describe("Topbar", () => {
-  it("renders the GreenScout brand link pointing at /customers", () => {
+  it("renders the GreenScout brand link pointing at /anfragen (Scout-Portal)", () => {
     render(<Topbar userEmail="berater@greenscout.de" userRole="BERATER" />);
     const brand = screen.getByRole("link", { name: "GreenScout" });
     expect(brand).toBeInTheDocument();
-    expect(brand).toHaveAttribute("href", "/customers");
+    expect(brand).toHaveAttribute("href", "/anfragen");
   });
 
-  it("renders the Kunden nav item", () => {
+  it("shows a Scout (BERATER) only „Meine Anfragen“", () => {
     render(<Topbar userEmail="berater@greenscout.de" userRole="BERATER" />);
-    const link = screen.getByRole("link", { name: "Kunden" });
-    expect(link).toHaveAttribute("href", "/customers");
+    const link = screen.getByRole("link", { name: "Meine Anfragen" });
+    expect(link).toHaveAttribute("href", "/anfragen");
+    expect(screen.queryByRole("link", { name: "Kunden" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Studien" })).not.toBeInTheDocument();
   });
 
-  it('marks the Kunden link as active (aria-current="page") on /customers', () => {
-    pathnameRef.current = "/customers";
+  it('marks „Meine Anfragen“ as active (aria-current="page") on a nested route', () => {
+    pathnameRef.current = "/anfragen/abc";
     render(<Topbar userEmail="berater@greenscout.de" userRole="BERATER" />);
-    const link = screen.getByRole("link", { name: "Kunden" });
+    const link = screen.getByRole("link", { name: "Meine Anfragen" });
     expect(link).toHaveAttribute("aria-current", "page");
   });
 
-  it("marks Kunden as active on a nested customers route (e.g. /customers/abc/edit)", () => {
+  it("shows an ADMIN Anfragen, Studien, Kunden and marks Kunden active on /customers", () => {
     pathnameRef.current = "/customers/abc/edit";
-    render(<Topbar userEmail="berater@greenscout.de" userRole="BERATER" />);
-    const link = screen.getByRole("link", { name: "Kunden" });
-    expect(link).toHaveAttribute("aria-current", "page");
-  });
-
-  it("does NOT mark Kunden as active when on an unrelated route", () => {
-    pathnameRef.current = "/studies";
-    render(<Topbar userEmail="berater@greenscout.de" userRole="BERATER" />);
-    const link = screen.getByRole("link", { name: "Kunden" });
-    expect(link).not.toHaveAttribute("aria-current");
+    render(<Topbar userEmail="admin@greenscout.de" userRole="ADMIN" />);
+    expect(screen.getByRole("link", { name: "Anfragen" })).toHaveAttribute("href", "/anfragen");
+    expect(screen.getByRole("link", { name: "Studien" })).toHaveAttribute("href", "/studies");
+    const kunden = screen.getByRole("link", { name: "Kunden" });
+    expect(kunden).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Anfragen" })).not.toHaveAttribute("aria-current");
   });
 
   it("shows the signed-in user's email on the dropdown trigger", () => {

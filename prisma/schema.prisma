@@ -76,6 +76,7 @@ model User {
   consultantStudies  Study[]             @relation("ConsultantStudies")
   generatedDocuments GeneratedDocument[]
   auditLogs          AuditLog[]
+  anfragen           Anfrage[]           @relation("ScoutAnfragen")
 
   deletedAt      DateTime? @map("deleted_at")
   organizationId String    @default("greenscout") @map("organization_id")
@@ -260,4 +261,78 @@ model Setting {
   key       String   @id
   value     String
   updatedAt DateTime @updatedAt @map("updated_at")
+}
+
+// ─── Scout-Portal (2026-12-12) ───────────────────────────────────────
+// Scouts und Partner fordern eine Machbarkeitsstudie an; gerechnet wird
+// extern (GreenScout-Solarwerkstatt). Siehe DECISIONS.md → "Scout-Portal".
+
+enum AnfrageStatus {
+  NEU
+  IN_BEARBEITUNG
+  RUECKFRAGE
+  FERTIG
+  NICHT_UMSETZBAR
+  ZURUECKGEZOGEN
+}
+
+model Anfrage {
+  id     String @id @default(cuid())
+  nummer Int    @unique @default(autoincrement())
+
+  scoutId String @map("scout_id")
+  scout   User   @relation("ScoutAnfragen", fields: [scoutId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  status AnfrageStatus @default(NEU)
+
+  crmNummer   String? @map("crm_nummer")
+  objektName  String  @map("objekt_name")
+  strasse     String
+  plz         String
+  ort         String
+  flurstueck  String?
+  flaechenart String
+
+  verbrauchKwhJahr  Int?     @map("verbrauch_kwh_jahr")
+  strompreisCt      Decimal? @map("strompreis_ct") @db.Decimal(6, 2)
+  branche           String?
+  mitarbeitende     Int?
+  volleinspeisung   Boolean  @default(false)
+  pachtEurProKwp    Decimal? @map("pacht_eur_pro_kwp") @db.Decimal(8, 2)
+  laufzeitJahre     Int?     @map("laufzeit_jahre")
+  ansprechpartner   String?
+  terminvorschlaege String?  @map("terminvorschlaege")
+  anmerkungen       String?
+
+  rueckmeldung String?
+  ergebnis     Json?
+  abgeholtAm   DateTime? @map("abgeholt_am")
+  fertigAm     DateTime? @map("fertig_am")
+
+  dateien AnfrageDatei[]
+
+  deletedAt      DateTime? @map("deleted_at")
+  organizationId String    @default("greenscout") @map("organization_id")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  @@index([organizationId, scoutId, deletedAt])
+  @@index([organizationId, status])
+}
+
+model AnfrageDatei {
+  id String @id @default(cuid())
+
+  anfrageId String  @map("anfrage_id")
+  anfrage   Anfrage @relation(fields: [anfrageId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  // FOTO (vom Scout) | STUDIE | BERICHT | DACHBILD (von GreenScout)
+  art          String
+  name         String
+  pfad         String
+  mimeType     String   @map("mime_type")
+  groesseBytes Int      @map("groesse_bytes")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([anfrageId, art])
 }

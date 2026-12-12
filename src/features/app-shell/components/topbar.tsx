@@ -45,22 +45,26 @@ interface TopbarProps {
   userRole: "ADMIN" | "BERATER";
 }
 
-const BASE_NAV_ITEMS = [
+// Scout-Portal (2026-12-12): Scouts und Partner (Rolle BERATER) sehen nur
+// ihre Anfragen. Studien, Kunden und Nutzer bleiben den Admins.
+const SCOUT_NAV_ITEMS = [{ href: "/anfragen", labelKey: "app.nav.meine-anfragen" as const }];
+
+const ADMIN_NAV_ITEMS = [
+  { href: "/anfragen", labelKey: "app.nav.anfragen" as const },
   { href: "/studies", labelKey: "app.nav.studies" as const },
   { href: "/customers", labelKey: "app.nav.customers" as const },
+  { href: "/users", labelKey: "app.nav.users" as const },
 ];
-
-const ADMIN_NAV_ITEMS = [{ href: "/users", labelKey: "app.nav.users" as const }];
 
 export function Topbar({ userEmail, userRole }: TopbarProps) {
   const pathname = usePathname();
-  const navItems = userRole === "ADMIN" ? [...BASE_NAV_ITEMS, ...ADMIN_NAV_ITEMS] : BASE_NAV_ITEMS;
+  const navItems = userRole === "ADMIN" ? ADMIN_NAV_ITEMS : SCOUT_NAV_ITEMS;
 
   return (
     <header className="sticky top-0 z-50 h-14 border-b border-border bg-background">
       <div className="container mx-auto flex h-full items-center justify-between px-4">
         <Link
-          href="/customers"
+          href="/anfragen"
           className="font-heading text-xl text-forest-green transition-colors hover:text-forest-green/80"
         >
           GreenScout

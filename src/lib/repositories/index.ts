@@ -18,3 +18,4 @@ export * from "./study-image.repository";
 export * from "./generated-document.repository";
 export * from "./audit-log.repository";
 export * from "./setting.repository";
+export * from "./anfrage.repository";
