@@ -4375,3 +4375,9 @@ Plus: die Studien-Detail-Page (`src/app/(app)/studies/[id]/page.tsx`) importiert
 
 **Offen gelegt:** Dieser erste Lauf geschah vor der Regeländerung. §8 verbot ihn damals auch mit Zustimmung in der Sitzung. Claude hat das erst danach bemerkt. Diese Regeländerung gilt erst, wenn Sebastian sie annimmt (PR zusammenführen). Lehnt er sie ab, gilt §8 wieder vollständig, und er nimmt den Schlüssel vom Server.
 
+
+## 2026-12-12 — Portal-Satz zum Verbrauch berichtigt (user-confirmed)
+
+**Context:** Das Formular versprach „Ohne Angabe nehmen wir Durchschnittswerte der Branche“. Solche Werte gab es nirgends; die Werkstatt im Dorf hielt deshalb an. Sebastian bemerkte den Widerspruch und gab eine Branchentabelle mit Quellen frei (Dorf #194).
+
+**Decision:** Der Satz beschreibt jetzt, was die Werkstatt tut: Verbrauch aus Branche und Mitarbeitenden oder aus der Gebäudeart schätzen, sonst ohne Eigenverbrauch rechnen; den Strompreis immer angeben. Nur Text, keine Logik im Portal.
