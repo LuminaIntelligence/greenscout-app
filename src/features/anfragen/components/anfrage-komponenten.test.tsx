@@ -18,6 +18,7 @@ vi.mock("@/features/anfragen/services/werkstatt-schluessel", () => ({
   werkstattBerechtigt: vi.fn(),
 }));
 
+import { anfrageStellenAction } from "@/features/anfragen/actions/anfrage-speichern";
 import { anfrageZurueckziehenAction } from "@/features/anfragen/actions/anfrage-zurueckziehen";
 import { werkstattSchluesselErzeugenAction } from "@/features/anfragen/actions/werkstatt-schluessel-erzeugen";
 import { werkstattBerechtigt } from "@/features/anfragen/services/werkstatt-schluessel";
@@ -220,6 +221,32 @@ describe("AnfrageForm", () => {
     expect(document.querySelector('input[name="anfrageId"]')).toHaveValue("a1");
     expect(screen.getByDisplayValue("Muster Logistik GmbH")).toBeInTheDocument();
     expect(screen.getByDisplayValue("28,5")).toBeInTheDocument();
+  });
+});
+
+describe("AnfrageForm bei einem Fehler", () => {
+  it("behält alle Eingaben, wenn der Server etwas bemängelt", async () => {
+    vi.mocked(anfrageStellenAction).mockResolvedValue({
+      ok: false,
+      meldung: "Bitte prüfe die markierten Felder.",
+      feldfehler: { plz: "Bitte eine fünfstellige PLZ eintragen." },
+    });
+    const { container } = render(<AnfrageForm vorbelegung={{}} />);
+    fireEvent.change(screen.getByLabelText(/Objekt oder Firma/), {
+      target: { value: "Muster Logistik GmbH" },
+    });
+    fireEvent.change(screen.getByLabelText("Pacht je kWp, einmalig (€)"), {
+      target: { value: "120" },
+    });
+    const form = container.querySelector("form");
+    if (!form) throw new Error("kein Formular");
+    fireEvent.submit(form);
+    expect(await screen.findByText("Bitte prüfe die markierten Felder.")).toBeInTheDocument();
+    expect(anfrageStellenAction).toHaveBeenCalledTimes(1);
+    const gesendet = vi.mocked(anfrageStellenAction).mock.calls[0]?.[1];
+    expect(gesendet?.get("objektName")).toBe("Muster Logistik GmbH");
+    expect(screen.getByLabelText(/Objekt oder Firma/)).toHaveValue("Muster Logistik GmbH");
+    expect(screen.getByLabelText("Pacht je kWp, einmalig (€)")).toHaveValue("120");
   });
 });
 

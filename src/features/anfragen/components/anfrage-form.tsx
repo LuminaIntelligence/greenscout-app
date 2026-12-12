@@ -9,7 +9,7 @@
  */
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useId } from "react";
+import { startTransition, useActionState, useEffect, useId } from "react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -133,7 +133,18 @@ export function AnfrageForm({ vorbelegung: v, anfrageId, vorhandeneFotos = 0 }: 
   const freieFotos = Math.max(0, MAX_DATEIEN - vorhandeneFotos);
 
   return (
-    <form action={senden} className="flex flex-col gap-8" noValidate>
+    // Absenden über onSubmit statt `action`: Mit `action` setzt React das
+    // Formular nach jedem Senden zurück, auch wenn der Server einen Fehler
+    // meldet. Dann wären alle Angaben und die gewählten Fotos weg.
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const daten = new FormData(e.currentTarget);
+        startTransition(() => senden(daten));
+      }}
+      className="flex flex-col gap-8"
+      noValidate
+    >
       {anfrageId && <input type="hidden" name="anfrageId" value={anfrageId} />}
 
       {zustand && !zustand.ok && zustand.meldung && (
