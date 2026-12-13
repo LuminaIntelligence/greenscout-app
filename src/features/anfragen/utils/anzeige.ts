@@ -1,4 +1,5 @@
 import type { AnfrageVorbelegung } from "@/features/anfragen/components/anfrage-form";
+import { dachkartenAus } from "@/features/anfragen/schemas/dachkarten-schema";
 
 type Dezimal = { toString(): string } | null;
 
@@ -38,6 +39,7 @@ export function vorbelegungAus(a: {
   ansprechpartner: string | null;
   terminvorschlaege: string | null;
   anmerkungen: string | null;
+  dachkarten?: unknown;
 }): AnfrageVorbelegung {
   return {
     crmNummer: a.crmNummer ?? undefined,
@@ -57,6 +59,14 @@ export function vorbelegungAus(a: {
     ansprechpartner: a.ansprechpartner ?? undefined,
     terminvorschlaege: a.terminvorschlaege ?? undefined,
     anmerkungen: a.anmerkungen ?? undefined,
+    dachkarten: dachkartenAus(a.dachkarten).map((k) => ({
+      name: k.name,
+      art: k.art,
+      belegung: k.belegung,
+      traglast: zahlText(k.traglastKgM2, 1) ?? "",
+      quelle: k.quelle ?? "",
+      notiz: k.notiz ?? "",
+    })),
   };
 }
 

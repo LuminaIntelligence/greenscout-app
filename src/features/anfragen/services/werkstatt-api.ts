@@ -9,6 +9,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { dachkartenAus } from "@/features/anfragen/schemas/dachkarten-schema";
 import type { AnfrageMitDateien } from "@/lib/repositories/anfrage.repository";
 
 import { werkstattBerechtigt } from "./werkstatt-schluessel";
@@ -44,6 +45,15 @@ export function fuerWerkstatt(a: AnfrageMitDateien) {
     termine: a.terminvorschlaege,
     anmerkungen: a.anmerkungen,
     letzte_rueckfrage: a.rueckmeldung,
+    // Dachkarten im Format der Solarwerkstatt (bridge/dachkarten.js)
+    dachkarten: dachkartenAus(a.dachkarten).map((k) => ({
+      name: k.name,
+      art: k.art,
+      belegung: k.belegung,
+      traglast_kg_m2: k.traglastKgM2 ?? null,
+      quelle: k.quelle ?? null,
+      notiz: k.notiz ?? null,
+    })),
     dateien: a.dateien
       .filter((d) => d.art === "FOTO")
       .map((d) => ({ id: d.id, name: d.name, typ: d.mimeType, groesse: d.groesseBytes })),

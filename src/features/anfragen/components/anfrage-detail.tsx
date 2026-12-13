@@ -5,7 +5,14 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/features/anfragen/components/status-badge";
 import { ZurueckziehenButton } from "@/features/anfragen/components/zurueckziehen-button";
-import { DATEI_ART_TEXT, anfrageNummer, flaechenartText } from "@/features/anfragen/constants";
+import {
+  DATEI_ART_TEXT,
+  anfrageNummer,
+  dachArtText,
+  dachBelegungText,
+  flaechenartText,
+} from "@/features/anfragen/constants";
+import { dachkartenAus } from "@/features/anfragen/schemas/dachkarten-schema";
 import {
   ansehbar,
   datumText,
@@ -44,6 +51,7 @@ export function AnfrageDetail({
   const ergebnisDateien = a.status === "FERTIG" ? a.dateien.filter((d) => d.art !== "FOTO") : [];
   const fotos = a.dateien.filter((d) => d.art === "FOTO");
   const zeilen = a.status === "FERTIG" ? ergebnisZeilen(a.ergebnis) : [];
+  const daecher = dachkartenAus(a.dachkarten);
 
   return (
     <div className="mx-auto max-w-3xl space-y-6">
@@ -171,6 +179,27 @@ export function AnfrageDetail({
           <Angabe label="Ansprechpartner" wert={a.ansprechpartner} />
           <Angabe label="Terminvorschläge" wert={a.terminvorschlaege} />
         </dl>
+        {daecher.length > 0 && (
+          <div>
+            <h3 className="text-xs text-muted-foreground">Dächer</h3>
+            <ul className="mt-1 space-y-1 text-sm">
+              {daecher.map((k, i) => (
+                <li key={i} className="break-words">
+                  {[
+                    k.name,
+                    dachArtText(k.art),
+                    dachBelegungText(k.belegung),
+                    k.traglastKgM2 ? `${zahlText(k.traglastKgM2, 1)} kg/m²` : null,
+                    k.quelle ? `laut ${k.quelle}` : null,
+                  ]
+                    .filter(Boolean)
+                    .join(", ")}
+                  {k.notiz ? `. ${k.notiz}` : ""}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {a.anmerkungen && (
           <div>
             <p className="text-xs text-muted-foreground">Hinweise</p>

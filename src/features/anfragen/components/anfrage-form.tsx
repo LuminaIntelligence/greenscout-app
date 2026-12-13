@@ -23,6 +23,10 @@ import {
   anfrageStellenAction,
   type AnfrageFormZustand,
 } from "@/features/anfragen/actions/anfrage-speichern";
+import {
+  DachkartenFeld,
+  type DachkarteEntwurf,
+} from "@/features/anfragen/components/dachkarten-feld";
 import { FLAECHENARTEN, MAX_DATEIEN } from "@/features/anfragen/constants";
 
 export interface AnfrageVorbelegung {
@@ -43,6 +47,7 @@ export interface AnfrageVorbelegung {
   ansprechpartner?: string;
   terminvorschlaege?: string;
   anmerkungen?: string;
+  dachkarten?: DachkarteEntwurf[];
 }
 
 interface Props {
@@ -131,6 +136,7 @@ export function AnfrageForm({ vorbelegung: v, anfrageId, vorhandeneFotos = 0 }: 
   }, [zustand, router]);
 
   const freieFotos = Math.max(0, MAX_DATEIEN - vorhandeneFotos);
+  const dachFehler = Object.entries(f).find(([k]) => k.startsWith("dachkarten"));
 
   return (
     // Absenden über onSubmit statt `action`: Mit `action` setzt React das
@@ -224,6 +230,16 @@ export function AnfrageForm({ vorbelegung: v, anfrageId, vorhandeneFotos = 0 }: 
         >
           {(p) => <Input {...p} name="crmNummer" defaultValue={v.crmNummer} inputMode="numeric" />}
         </Feld>
+      </Abschnitt>
+
+      <Abschnitt
+        titel="Mehrere Dächer, Glas oder wenig Traglast"
+        text="Freiwillig. Hat das Objekt Glasdächer, Dächer, die nur leichte Module tragen, oder mehrere Dächer mit Angaben aus dem Exposé? Dann je Dach eine Zeile. Wir ordnen sie beim Rechnen auf dem Luftbild zu."
+      >
+        <DachkartenFeld
+          vorher={v.dachkarten ?? []}
+          fehler={dachFehler ? `Dächer: ${dachFehler[1]}` : undefined}
+        />
       </Abschnitt>
 
       <Abschnitt
