@@ -330,3 +330,77 @@ describe("Hilfen", () => {
     expect(await ohneSchluessel(new Request("http://x"))).toBeNull();
   });
 });
+
+describe("Dachkarten (Flächen-Assistent Stufe A)", () => {
+  const karten = [
+    {
+      name: "Glasdach Hof",
+      art: "glas",
+      belegung: "keine",
+      traglastKgM2: null,
+      quelle: "Exposé, S. 5",
+      notiz: null,
+    },
+    {
+      name: "Halle B",
+      art: "flach",
+      belegung: "leicht",
+      traglastKgM2: 15,
+      quelle: null,
+      notiz: "saniert 2015",
+    },
+  ];
+
+  it("die Maske legt Dächer an, Glas trägt keine Module, das versteckte Feld enthält die Liste", () => {
+    const { container } = render(<AnfrageForm vorbelegung={{}} />);
+    const feld = () => container.querySelector<HTMLInputElement>('input[name="dachkarten"]');
+    expect(feld()?.value).toBe("");
+    fireEvent.click(screen.getByRole("button", { name: "Dach hinzufügen" }));
+    fireEvent.change(screen.getByLabelText("Name des Dachs"), {
+      target: { value: "Glasdach Hof" },
+    });
+    fireEvent.change(screen.getByLabelText("Art"), { target: { value: "glas" } });
+    expect(screen.getByLabelText<HTMLSelectElement>("Was das Dach trägt").value).toBe("keine");
+    expect(JSON.parse(feld()?.value ?? "[]")).toEqual([
+      expect.objectContaining({ name: "Glasdach Hof", art: "glas", belegung: "keine" }),
+    ]);
+    fireEvent.click(screen.getByRole("button", { name: "Dach entfernen" }));
+    expect(feld()?.value).toBe("");
+  });
+
+  it("Ergänzen übernimmt gespeicherte Dächer", () => {
+    const v = vorbelegungAus(anfrage({ dachkarten: karten }));
+    expect(v.dachkarten).toHaveLength(2);
+    expect(v.dachkarten?.[1]).toMatchObject({ belegung: "leicht", traglast: "15" });
+    render(<AnfrageForm vorbelegung={v} anfrageId="a1" />);
+    expect(screen.getAllByLabelText("Name des Dachs")).toHaveLength(2);
+  });
+
+  it("die Ansicht zeigt die Dächer, die Werkstatt bekommt sie in ihrem Format", () => {
+    render(<AnfrageDetail a={anfrage({ dachkarten: karten })} eigene admin={false} />);
+    expect(
+      screen.getByText(/Glasdach Hof, Glasdach, keine Module, laut Exposé, S\. 5/),
+    ).toBeTruthy();
+    expect(screen.getByText(/Halle B, Flachdach, nur Leichtbaumodule, 15 kg\/m²/)).toBeTruthy();
+    const w = fuerWerkstatt(anfrage({ dachkarten: karten }));
+    expect(w.dachkarten).toEqual([
+      {
+        name: "Glasdach Hof",
+        art: "glas",
+        belegung: "keine",
+        traglast_kg_m2: null,
+        quelle: "Exposé, S. 5",
+        notiz: null,
+      },
+      {
+        name: "Halle B",
+        art: "flach",
+        belegung: "leicht",
+        traglast_kg_m2: 15,
+        quelle: null,
+        notiz: "saniert 2015",
+      },
+    ]);
+    expect(fuerWerkstatt(anfrage()).dachkarten).toEqual([]);
+  });
+});

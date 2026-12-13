@@ -303,6 +303,8 @@ model Anfrage {
   ansprechpartner   String?
   terminvorschlaege String?  @map("terminvorschlaege")
   anmerkungen       String?
+  // Dachkarten des Scouts (Art, Belegung, Traglast, Herkunft); siehe features/anfragen/schemas/dachkarten-schema.ts
+  dachkarten        Json?
 
   rueckmeldung String?
   ergebnis     Json?

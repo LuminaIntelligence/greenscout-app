@@ -47,6 +47,36 @@ export const MAX_DATEIEN = 5;
 export const MAX_DATEI_BYTES = 10 * 1024 * 1024;
 export const MAX_DATEIEN_GESAMT_BYTES = 10 * 1024 * 1024;
 
+/**
+ * Dachkarten (Flächen-Assistent, Stufe A): je Dach Art, Belegung und Herkunft der Angabe.
+ * Gleiches Format wie in der Solarwerkstatt (Dorf #199) und im PV-Rechner.
+ */
+export const DACH_ARTEN = [
+  { value: "flach", label: "Flachdach" },
+  { value: "sattel", label: "Satteldach" },
+  { value: "pult", label: "Pultdach" },
+  { value: "shed", label: "Sheddach" },
+  { value: "glas", label: "Glasdach" },
+  { value: "gruen", label: "Gründach" },
+  { value: "sonst", label: "anderes Dach" },
+] as const;
+
+export const DACH_BELEGUNGEN = [
+  { value: "normal", label: "normale Module" },
+  { value: "leicht", label: "nur Leichtbaumodule" },
+  { value: "keine", label: "keine Module" },
+] as const;
+
+export const MAX_DACHKARTEN = 20;
+
+export function dachArtText(value: string): string {
+  return DACH_ARTEN.find((a) => a.value === value)?.label ?? value;
+}
+
+export function dachBelegungText(value: string): string {
+  return DACH_BELEGUNGEN.find((b) => b.value === value)?.label ?? value;
+}
+
 /** Dateien, die GreenScout zurückgibt. */
 export const ERGEBNIS_ARTEN = ["STUDIE", "BERICHT", "DACHBILD"] as const;
 export type ErgebnisArt = (typeof ERGEBNIS_ARTEN)[number];

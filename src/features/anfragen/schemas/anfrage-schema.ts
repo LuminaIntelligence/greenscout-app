@@ -8,6 +8,7 @@
 import { z } from "zod";
 
 import { FLAECHENARTEN } from "@/features/anfragen/constants";
+import { dachkartenFeldSchema } from "@/features/anfragen/schemas/dachkarten-schema";
 
 const leerZuUndefined = (v: unknown) =>
   typeof v === "string" && v.trim() === "" ? undefined : typeof v === "string" ? v.trim() : v;
@@ -70,6 +71,7 @@ export const anfrageSchema = z.object({
   ansprechpartner: text(80),
   terminvorschlaege: text(300),
   anmerkungen: text(2000),
+  dachkarten: dachkartenFeldSchema,
 });
 
 export type AnfrageEingabe = z.infer<typeof anfrageSchema>;

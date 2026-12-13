@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { anfrageSchema } from "@/features/anfragen/schemas/anfrage-schema";
+import { anfrageSchema, feldfehler } from "@/features/anfragen/schemas/anfrage-schema";
+import { dachkartenAus, dachkartenFuerDb } from "@/features/anfragen/schemas/dachkarten-schema";
 import {
   anzeigename,
   dateityp,
@@ -202,5 +203,68 @@ describe("ergebnisZeilen", () => {
     const z = ergebnisZeilen({ anlageKwp: 312, ertragKwhJahr: 291400 });
     expect(z.map((x) => x.wert)).toEqual(["312,0 kWp", "291.400 kWh"]);
     expect(ergebnisZeilen(null)).toEqual([]);
+  });
+});
+
+describe("Dachkarten in der Anfrage (Flächen-Assistent Stufe A)", () => {
+  it("ohne Dachkarten ist die Liste leer", () => {
+    const r = anfrageSchema.safeParse({ ...PFLICHT, dachkarten: "" });
+    expect(r.success && r.data.dachkarten).toEqual([]);
+  });
+
+  it("liest die Liste aus dem versteckten Feld, Glas ohne Angabe trägt keine Module", () => {
+    const r = anfrageSchema.safeParse({
+      ...PFLICHT,
+      dachkarten: JSON.stringify([
+        { name: "Glasdach Hof", art: "glas", quelle: "Exposé, S. 5", traglastKgM2: "" },
+        { name: "Halle B", art: "flach", belegung: "leicht", traglastKgM2: "15,5" },
+      ]),
+    });
+    expect(r.success).toBe(true);
+    if (!r.success) return;
+    expect(r.data.dachkarten[0]).toMatchObject({
+      art: "glas",
+      belegung: "keine",
+      quelle: "Exposé, S. 5",
+    });
+    expect(r.data.dachkarten[0]?.traglastKgM2).toBeUndefined();
+    expect(r.data.dachkarten[1]).toMatchObject({ belegung: "leicht", traglastKgM2: 15.5 });
+    expect(dachkartenFuerDb(r.data.dachkarten)[0]).toEqual({
+      name: "Glasdach Hof",
+      art: "glas",
+      belegung: "keine",
+      traglastKgM2: null,
+      quelle: "Exposé, S. 5",
+      notiz: null,
+    });
+  });
+
+  it("lehnt Dächer ohne Namen, unbekannte Arten und kaputtes JSON ab", () => {
+    for (const roh of [
+      JSON.stringify([{ name: " ", art: "flach" }]),
+      JSON.stringify([{ name: "A", art: "stroh" }]),
+      "{kaputt",
+    ]) {
+      const r = anfrageSchema.safeParse({ ...PFLICHT, dachkarten: roh });
+      expect(r.success).toBe(false);
+      if (!r.success) expect(Object.keys(feldfehler(r.error))[0]).toMatch(/^dachkarten/);
+    }
+  });
+
+  it("dachkartenAus übergeht, was nicht passt", () => {
+    expect(dachkartenAus(null)).toEqual([]);
+    expect(
+      dachkartenAus([
+        {
+          name: "Halle",
+          art: "flach",
+          belegung: "normal",
+          traglastKgM2: null,
+          quelle: null,
+          notiz: null,
+        },
+        { name: "", art: "flach" },
+      ]),
+    ).toHaveLength(1);
   });
 });

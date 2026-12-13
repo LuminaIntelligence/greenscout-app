@@ -33,6 +33,7 @@ import {
   feldfehler,
   type AnfrageEingabe,
 } from "@/features/anfragen/schemas/anfrage-schema";
+import { dachkartenFuerDb } from "@/features/anfragen/schemas/dachkarten-schema";
 import {
   anzeigename,
   dateiSpeichern,
@@ -89,6 +90,7 @@ function felder(d: AnfrageEingabe) {
     ansprechpartner: d.ansprechpartner ?? null,
     terminvorschlaege: d.terminvorschlaege ?? null,
     anmerkungen: d.anmerkungen ?? null,
+    dachkarten: dachkartenFuerDb(d.dachkarten),
   };
 }
 

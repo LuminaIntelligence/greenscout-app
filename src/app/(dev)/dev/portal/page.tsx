@@ -82,6 +82,24 @@ const DETAIL = {
   ansprechpartner: "Scout Beispiel",
   terminvorschlaege: "Di 15.12. 10 Uhr",
   anmerkungen: "Halle 2 hat ein neues Dach (2023), Halle 1 eher nicht.",
+  dachkarten: [
+    {
+      name: "Glasdach Innenhof",
+      art: "glas",
+      belegung: "keine",
+      traglastKgM2: null,
+      quelle: "Exposé, Seite 5",
+      notiz: null,
+    },
+    {
+      name: "Halle 1",
+      art: "flach",
+      belegung: "leicht",
+      traglastKgM2: 15,
+      quelle: "Statik 1998",
+      notiz: "Trapezblech",
+    },
+  ],
   rueckmeldung: "Gerechnet nur für Halle 2, wie gewünscht.",
   ergebnis: {
     anlageKwp: 312,
@@ -152,7 +170,21 @@ export default function PortalVorschau() {
       </div>
       <AnfrageDetail a={DETAIL} eigene admin={false} />
       <div className="mx-auto max-w-3xl rounded-lg border border-border bg-card p-6">
-        <AnfrageForm vorbelegung={{ ansprechpartner: "Scout Beispiel" }} />
+        <AnfrageForm
+          vorbelegung={{
+            ansprechpartner: "Scout Beispiel",
+            dachkarten: [
+              {
+                name: "Glasdach Innenhof",
+                art: "glas",
+                belegung: "keine",
+                traglast: "",
+                quelle: "Exposé, Seite 5",
+                notiz: "",
+              },
+            ],
+          }}
+        />
       </div>
     </main>
   );
